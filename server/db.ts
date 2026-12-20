@@ -241,11 +241,8 @@ async function initDb(db: Client): Promise<void> {
   await db.execute('PRAGMA foreign_keys = ON');
   await db.executeMultiple(SCHEMA_SQL);
 
-  const settingStatements: InStatement[] = Object.entries(defaultSettings).map(([key, value]) => ({
-    sql: 'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
-    args: [key, value],
-  }));
-  await db.batch(settingStatements);
+  // Settings rows are created or updated by the admin. Missing rows use
+  // defaultSettings in getSettings(), so no defaults are written here.
 
   // Shop photos were moved from .jpg to .webp; fix saved URLs that still point to .jpg.
   await db.batch([

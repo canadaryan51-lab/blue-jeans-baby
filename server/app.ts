@@ -282,17 +282,17 @@ async function getSettings(): Promise<StoreSettings> {
   const values: Record<string, string> = { ...defaultSettings };
   for (const row of rows) values[row.key] = row.value;
   return {
-    tagline: values.tagline ?? '',
-    heroTagline: values.heroTagline ?? defaultSettings.heroTagline ?? '',
-    heroImage: values.heroImage ?? defaultSettings.heroImage ?? '',
-    announcement: values.announcement ?? '',
-    location: values.location ?? '',
-    shipping: values.shipping ?? '',
-    about: values.about ?? '',
-    facebookUrl: values.facebookUrl ?? '',
-    instagramUrl: values.instagramUrl ?? '',
-    tiktokUrl: values.tiktokUrl ?? '',
-    threadsUrl: values.threadsUrl ?? '',
+    tagline: values.tagline,
+    heroTagline: values.heroTagline,
+    heroImage: values.heroImage,
+    announcement: values.announcement,
+    location: values.location,
+    shipping: values.shipping,
+    about: values.about,
+    facebookUrl: values.facebookUrl,
+    instagramUrl: values.instagramUrl,
+    tiktokUrl: values.tiktokUrl,
+    threadsUrl: values.threadsUrl,
   };
 }
 
