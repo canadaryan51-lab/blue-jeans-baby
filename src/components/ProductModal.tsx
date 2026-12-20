@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Heart, MapPin, Sparkles, Truck } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Heart, MapPin, Sparkles, Truck } from 'lucide-react';
 import type { Product } from '../shared/types';
 import { availableSizes, categoryLabel, formatPeso } from '../lib/format';
 import { ModalShell } from './ModalShell';
@@ -25,21 +25,55 @@ const SIZE_CHART_ROWS = [
 export function ProductModal({ product, initialSize, onClose, onReserve }: ProductModalProps) {
   const available = availableSizes(product.sizeStock);
   const [activeImage, setActiveImage] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
   const [selectedSize, setSelectedSize] = useState(
     initialSize && product.sizeStock[initialSize] > 0 ? initialSize : (available[0] ?? ''),
   );
   const images = product.images;
-  const mainImage = images[activeImage] ?? images[0];
   const soldOut = product.totalStock === 0;
   const selectedStock = selectedSize ? (product.sizeStock[selectedSize] ?? 0) : 0;
+
+  function showImage(index: number) {
+    const track = trackRef.current;
+    const nextIndex = Math.max(0, Math.min(images.length - 1, index));
+    if (track) {
+      track.scrollTo({ left: nextIndex * track.clientWidth, behavior: 'smooth' });
+    }
+    setActiveImage(nextIndex);
+  }
+
+  function handleTrackScroll() {
+    const track = trackRef.current;
+    if (!track || track.clientWidth === 0) return;
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    setActiveImage(Math.max(0, Math.min(images.length - 1, index)));
+  }
 
   return (
     <ModalShell onClose={onClose} labelledBy="product-modal-title" size="lg">
       <div className="product-modal">
         <div className="product-modal-gallery">
           <div className="product-modal-main">
-            {mainImage ? (
-              <img src={mainImage} alt={product.name} width={880} height={1184} />
+            {images.length > 0 ? (
+              <div
+                className="product-modal-track"
+                ref={trackRef}
+                onScroll={handleTrackScroll}
+                tabIndex={0}
+                aria-label={`Product photos, ${images.length} in total. Scroll to see all.`}
+              >
+                {images.map((image, index) => (
+                  <div className="product-modal-slide" key={image}>
+                    <img
+                      src={image}
+                      alt={`${product.name}, photo ${index + 1} of ${images.length}`}
+                      width={880}
+                      height={1184}
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                    />
+                  </div>
+                ))}
+              </div>
             ) : (
               <span className="product-media-placeholder">
                 <Sparkles size={34} aria-hidden="true" />
@@ -51,6 +85,31 @@ export function ProductModal({ product, initialSize, onClose, onReserve }: Produ
                 {categoryLabel(product.category)}
               </span>
             </div>
+            {images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="product-gallery-arrow product-gallery-arrow--prev"
+                  onClick={() => showImage(activeImage - 1)}
+                  disabled={activeImage === 0}
+                  aria-label="Show previous photo"
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="product-gallery-arrow product-gallery-arrow--next"
+                  onClick={() => showImage(activeImage + 1)}
+                  disabled={activeImage === images.length - 1}
+                  aria-label="Show next photo"
+                >
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+                <span className="product-gallery-count" aria-live="polite">
+                  {activeImage + 1} / {images.length}
+                </span>
+              </>
+            )}
           </div>
           {images.length > 1 && (
             <div className="product-thumbs" role="group" aria-label="Product photos">
@@ -59,7 +118,7 @@ export function ProductModal({ product, initialSize, onClose, onReserve }: Produ
                   key={image}
                   type="button"
                   className={`product-thumb ${index === activeImage ? 'is-active' : ''}`}
-                  onClick={() => setActiveImage(index)}
+                  onClick={() => showImage(index)}
                   aria-label={`Show photo ${index + 1} of ${images.length}`}
                   aria-pressed={index === activeImage}
                 >

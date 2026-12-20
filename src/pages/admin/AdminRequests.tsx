@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CheckCircle2, Clock, Inbox, Shirt, X } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Clock, Inbox, Shirt, Trash2, X } from 'lucide-react';
 import {
   DELIVERY_LABELS,
   ORDER_STATUS_LABELS,
@@ -8,6 +8,7 @@ import {
 } from '../../shared/types';
 import { ApiRequestError, api } from '../../lib/api';
 import { formatDateTime, formatPeso } from '../../lib/format';
+import { ModalShell } from '../../components/ModalShell';
 import type { Notify } from './AdminDashboard';
 
 type AdminRequestsProps = {
@@ -36,6 +37,8 @@ const STATUS_ORDER: Record<OrderStatus, number> = {
 export function AdminRequests({ orders, onRefresh, notify }: AdminRequestsProps) {
   const [filter, setFilter] = useState<RequestFilter>('ALL');
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<Order | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const counts: Record<RequestFilter, number> = {
     ALL: orders.length,
@@ -73,6 +76,22 @@ export function AdminRequests({ orders, onRefresh, notify }: AdminRequestsProps)
       notify(error instanceof Error ? error.message : 'We could not update the request.', 'error');
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleting || deleteBusy) return;
+    setDeleteBusy(true);
+    try {
+      await api.admin.deleteOrder(deleting.id);
+      const reference = deleting.reference;
+      setDeleting(null);
+      await onRefresh();
+      notify(`Deleted request ${reference}.`);
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'We could not delete the request.', 'error');
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -223,12 +242,60 @@ export function AdminRequests({ orders, onRefresh, notify }: AdminRequestsProps)
                         {busy ? 'Completing…' : 'Mark completed'}
                       </button>
                     )}
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm"
+                      disabled={anyBusy}
+                      onClick={() => setDeleting(order)}
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                      Delete
+                    </button>
                   </div>
                 </div>
               </article>
             );
           })}
         </div>
+      )}
+
+      {deleting && (
+        <ModalShell
+          onClose={() => (deleteBusy ? undefined : setDeleting(null))}
+          labelledBy="delete-order-title"
+          size="sm"
+        >
+          <div className="confirm-delete">
+            <span className="confirm-delete-icon">
+              <AlertTriangle size={26} aria-hidden="true" />
+            </span>
+            <p className="eyebrow">Delete request</p>
+            <h2 id="delete-order-title">Remove request {deleting.reference}?</h2>
+            <p>
+              This deletes the request from your admin list for good. The stock is not changed. This
+              cannot be undone.
+            </p>
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => setDeleting(null)}
+                disabled={deleteBusy}
+              >
+                Keep it
+              </button>
+              <button
+                type="button"
+                className="btn btn--danger"
+                onClick={() => void confirmDelete()}
+                disabled={deleteBusy}
+              >
+                <Trash2 size={17} aria-hidden="true" />
+                {deleteBusy ? 'Deleting…' : 'Delete request'}
+              </button>
+            </div>
+          </div>
+        </ModalShell>
       )}
     </div>
   );

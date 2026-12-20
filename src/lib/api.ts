@@ -154,6 +154,12 @@ export const api = {
       });
     },
 
+    deleteOrder(id: number): Promise<void> {
+      return request<void>(`/api/admin/orders/${encodeURIComponent(String(id))}`, {
+        method: 'DELETE',
+      });
+    },
+
     getSettings(): Promise<StoreSettings> {
       return request<StoreSettings>('/api/admin/settings');
     },
