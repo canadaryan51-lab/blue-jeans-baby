@@ -947,6 +947,15 @@ app.patch('/api/admin/orders/:id/status', requireAdmin, async (req, res) => {
   res.json(await getOrderById(id));
 });
 
+app.delete('/api/admin/orders/:id', requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw new ApiError(404, 'NOT_FOUND', 'Request not found.');
+  const order = await getOrderById(id);
+  if (!order) throw new ApiError(404, 'NOT_FOUND', 'Request not found.');
+  await run('DELETE FROM orders WHERE id = ?', [id]);
+  res.status(204).end();
+});
+
 // Admin settings
 app.get('/api/admin/settings', async (_req, res) => {
   res.json(await getSettings());
