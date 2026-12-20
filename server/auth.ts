@@ -3,16 +3,31 @@ import crypto from 'node:crypto';
 const COOKIE_NAME = 'bjb_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
+function readEnv(name: string, devFallback: string): string {
+  const value = process.env[name]?.trim();
+  if (value) return value;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(`${name} is required. Set it before you start the server in production.`);
+  }
+  return devFallback;
+}
+
 function adminUsername(): string {
-  return process.env.ADMIN_USERNAME?.trim() || 'admin';
+  return readEnv('ADMIN_USERNAME', 'admin');
 }
 
 function adminPassword(): string {
-  return process.env.ADMIN_PASSWORD || 'bluejeansbaby';
+  return readEnv('ADMIN_PASSWORD', 'bluejeansbaby');
 }
 
 function sessionSecret(): string {
-  return process.env.SESSION_SECRET || 'local-dev-secret-change-me';
+  return readEnv('SESSION_SECRET', 'local-dev-secret-change-me');
+}
+
+export function assertAuthConfig(): void {
+  adminUsername();
+  adminPassword();
+  sessionSecret();
 }
 
 export function getCookieName(): string {
