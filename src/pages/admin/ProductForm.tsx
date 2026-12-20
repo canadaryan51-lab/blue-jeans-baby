@@ -6,6 +6,7 @@ import {
   type ProductCategory,
 } from '../../shared/types';
 import { api } from '../../lib/api';
+import { prepareImageForUpload } from '../../lib/prepareImage';
 import { ModalShell } from '../../components/ModalShell';
 
 type ProductFormProps = {
@@ -26,9 +27,8 @@ type SizeRow = {
   stock: string;
 };
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 const MAX_IMAGES = 4;
+const BAD_PHOTO_MESSAGE = 'We could not read that photo. Use a JPG, PNG, WebP, or HEIC photo.';
 
 function newId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -73,6 +73,7 @@ export function ProductForm({ product, onClose, onSaved }: ProductFormProps) {
   const [sizeRows, setSizeRows] = useState<SizeRow[]>(() => initialSizeRows(product));
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   async function handleFiles(fileList: FileList | null) {
@@ -88,21 +89,19 @@ export function ProductForm({ product, onClose, onSaved }: ProductFormProps) {
     const accepted: ImageItem[] = [];
     let localError = '';
 
-    for (const file of incoming.slice(0, remaining)) {
-      if (!ALLOWED_TYPES.includes(file.type)) {
-        localError = 'Use a JPG, PNG, or WebP image.';
-        continue;
+    setPreparingPhotos(true);
+    try {
+      for (const file of incoming.slice(0, remaining)) {
+        try {
+          const prepared = await prepareImageForUpload(file);
+          const url = await readFileAsDataUrl(prepared);
+          accepted.push({ id: newId('image'), url, file: prepared });
+        } catch {
+          localError = BAD_PHOTO_MESSAGE;
+        }
       }
-      if (file.size > MAX_IMAGE_BYTES) {
-        localError = 'Each photo must be 6 MB or smaller.';
-        continue;
-      }
-      try {
-        const url = await readFileAsDataUrl(file);
-        accepted.push({ id: newId('image'), url, file });
-      } catch {
-        localError = 'We could not read that photo. Please try another one.';
-      }
+    } finally {
+      setPreparingPhotos(false);
     }
 
     if (incoming.length > remaining) {
@@ -413,9 +412,20 @@ export function ProductForm({ product, onClose, onSaved }: ProductFormProps) {
               </div>
             ))}
             {images.length < MAX_IMAGES && (
-              <button type="button" className="photo-add" onClick={() => fileInputRef.current?.click()}>
+              <button
+                type="button"
+                className="photo-add"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={preparingPhotos}
+              >
                 <ImagePlus size={22} aria-hidden="true" />
-                <span>{images.length === 0 ? 'Add product photos' : 'Add more photos'}</span>
+                <span>
+                  {preparingPhotos
+                    ? 'Preparing photos…'
+                    : images.length === 0
+                      ? 'Add product photos'
+                      : 'Add more photos'}
+                </span>
                 <small>
                   {images.length}/{MAX_IMAGES} added
                 </small>
@@ -424,7 +434,7 @@ export function ProductForm({ product, onClose, onSaved }: ProductFormProps) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/*"
               multiple
               className="sr-only"
               aria-label="Upload product photos"

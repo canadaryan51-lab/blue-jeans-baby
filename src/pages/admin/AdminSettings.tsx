@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ComponentType, type FormEvent, type S
 import { AlertCircle, Check, ImagePlus, Loader2, Save } from 'lucide-react';
 import type { StoreSettings } from '../../shared/types';
 import { api } from '../../lib/api';
+import { prepareImageForUpload } from '../../lib/prepareImage';
 import { DEFAULT_SETTINGS } from '../../lib/storefront';
 import { Logo } from '../../components/Logo';
 import { SocialLinks } from '../../components/SocialLinks';
@@ -15,9 +16,6 @@ type AdminSettingsProps = {
 };
 
 type SocialField = 'facebookUrl' | 'instagramUrl' | 'tiktokUrl' | 'threadsUrl';
-
-const LANDING_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const LANDING_PHOTO_MAX_BYTES = 6 * 1024 * 1024;
 
 const SOCIAL_INPUTS: Array<{
   key: SocialField;
@@ -50,18 +48,18 @@ export function AdminSettings({ settings, onSaved, notify }: AdminSettingsProps)
 
   async function handleLandingPhoto(file: File | null) {
     if (!file) return;
-    if (!LANDING_PHOTO_TYPES.includes(file.type)) {
-      setError('Use a JPG, PNG, or WebP image.');
-      return;
-    }
-    if (file.size > LANDING_PHOTO_MAX_BYTES) {
-      setError('Each photo must be 6 MB or smaller.');
-      return;
-    }
     setUploading(true);
     setError('');
+    let prepared: File;
     try {
-      const updated = await api.admin.uploadLandingImage(file);
+      prepared = await prepareImageForUpload(file);
+    } catch {
+      setError('We could not read that photo. Use a JPG, PNG, WebP, or HEIC photo.');
+      setUploading(false);
+      return;
+    }
+    try {
+      const updated = await api.admin.uploadLandingImage(prepared);
       setForm(updated);
       onSaved(updated);
       notify('Landing photo updated. Your storefront is updated.');
@@ -123,8 +121,9 @@ export function AdminSettings({ settings, onSaved, notify }: AdminSettingsProps)
                 </div>
                 <div className="landing-photo-copy">
                   <p>
-                    Shown beside the headline. Use a clear photo of your denim. JPG, PNG, or WebP, up to
-                    6 MB. The photo saves as soon as you upload it.
+                    Shown beside the headline. Use a clear photo of your denim. JPG, PNG, WebP, or
+                    HEIC. Large phone photos are made smaller before upload. The photo saves as soon
+                    as you upload it.
                   </p>
                   <div className="landing-photo-actions">
                     <button
@@ -144,7 +143,7 @@ export function AdminSettings({ settings, onSaved, notify }: AdminSettingsProps)
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="image/*"
                     className="sr-only"
                     aria-label="Upload landing page photo"
                     onChange={(event) => {
