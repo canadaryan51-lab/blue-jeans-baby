@@ -247,6 +247,18 @@ async function initDb(db: Client): Promise<void> {
   }));
   await db.batch(settingStatements);
 
+  // Shop photos were moved from .jpg to .webp; fix saved URLs that still point to .jpg.
+  await db.batch([
+    {
+      sql: "UPDATE product_images SET url = replace(url, '.jpg', '.webp') WHERE url LIKE '/images/%.jpg'",
+      args: [],
+    },
+    {
+      sql: "UPDATE orders SET product_image = replace(product_image, '.jpg', '.webp') WHERE product_image LIKE '/images/%.jpg'",
+      args: [],
+    },
+  ]);
+
   const countResult = await db.execute('SELECT COUNT(*) AS count FROM products');
   const count = Number(countResult.rows[0]?.count ?? 0);
   if (count > 0) return;
