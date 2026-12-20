@@ -1,9 +1,9 @@
-import { createClient, type InStatement, type InValue, type ResultSet } from '@libsql/client';
+import { createClient, type Client, type InStatement, type InValue, type ResultSet } from '@libsql/client';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
+const IS_PROD = process.env.NODE_ENV === 'production';
 
 function localDatabaseUrl(): string {
   const dataDir = path.join(process.cwd(), 'data');
@@ -12,19 +12,59 @@ function localDatabaseUrl(): string {
   return pathToFileURL(path.resolve(filePath)).href;
 }
 
-export const db = createClient({
-  url: tursoUrl || localDatabaseUrl(),
-  authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined,
-});
+/** Required database variables that are not set. Never throws. */
+export function missingDbEnv(): string[] {
+  const missing: string[] = [];
+  if (!IS_PROD) return missing;
+  if (!process.env.TURSO_DATABASE_URL?.trim()) missing.push('TURSO_DATABASE_URL');
+  if (!process.env.TURSO_AUTH_TOKEN?.trim()) missing.push('TURSO_AUTH_TOKEN');
+  return missing;
+}
+
+let client: Client | null = null;
+let ready: Promise<void> | null = null;
+let startupError: string | null = null;
+
+export function getDbStartupError(): string | null {
+  return startupError;
+}
+
+function startClient(): Client {
+  const missing = missingDbEnv();
+  if (missing.length > 0) {
+    throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+  }
+  const url = process.env.TURSO_DATABASE_URL?.trim() || localDatabaseUrl();
+  return createClient({
+    url,
+    authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined,
+  });
+}
+
+async function ensureDb(): Promise<Client> {
+  if (!client) client = startClient();
+  if (!ready) {
+    const active = client;
+    ready = initDb(active).catch((error: unknown) => {
+      startupError = error instanceof Error ? error.message : String(error);
+      ready = null;
+      throw error;
+    });
+  }
+  await ready;
+  return client;
+}
 
 export type SqlArg = InValue;
 
 export async function all<T>(sql: string, args: SqlArg[] = []): Promise<T[]> {
+  const db = await ensureDb();
   const result = await db.execute({ sql, args });
   return result.rows as unknown as T[];
 }
 
 export async function get<T>(sql: string, args: SqlArg[] = []): Promise<T | undefined> {
+  const db = await ensureDb();
   const result = await db.execute({ sql, args });
   return result.rows[0] as unknown as T | undefined;
 }
@@ -33,6 +73,7 @@ export async function run(
   sql: string,
   args: SqlArg[] = [],
 ): Promise<{ lastInsertRowid: number; rowsAffected: number }> {
+  const db = await ensureDb();
   const result = await db.execute({ sql, args });
   return {
     lastInsertRowid: Number(result.lastInsertRowid ?? 0),
@@ -41,6 +82,7 @@ export async function run(
 }
 
 export async function batch(statements: InStatement[]): Promise<ResultSet[]> {
+  const db = await ensureDb();
   return db.batch(statements);
 }
 
@@ -195,7 +237,7 @@ const seedProducts: SeedProduct[] = [
   },
 ];
 
-async function initDb(): Promise<void> {
+async function initDb(db: Client): Promise<void> {
   await db.execute('PRAGMA foreign_keys = ON');
   await db.executeMultiple(SCHEMA_SQL);
 
@@ -237,4 +279,10 @@ async function initDb(): Promise<void> {
   await db.batch(statements);
 }
 
-await initDb();
+// Start the database in the background. A failure is recorded, not thrown,
+// so the server still starts and /api/health can report the cause.
+try {
+  await ensureDb();
+} catch (error) {
+  startupError = error instanceof Error ? error.message : String(error);
+}

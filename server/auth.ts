@@ -24,10 +24,14 @@ function sessionSecret(): string {
   return readEnv('SESSION_SECRET', 'local-dev-secret-change-me');
 }
 
-export function assertAuthConfig(): void {
-  adminUsername();
-  adminPassword();
-  sessionSecret();
+/** Required admin variables that are not set in production. Never throws. */
+export function missingAuthEnv(): string[] {
+  const missing: string[] = [];
+  if (process.env.NODE_ENV !== 'production') return missing;
+  if (!process.env.ADMIN_USERNAME?.trim()) missing.push('ADMIN_USERNAME');
+  if (!process.env.ADMIN_PASSWORD?.trim()) missing.push('ADMIN_PASSWORD');
+  if (!process.env.SESSION_SECRET?.trim()) missing.push('SESSION_SECRET');
+  return missing;
 }
 
 export function getCookieName(): string {

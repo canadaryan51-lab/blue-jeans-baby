@@ -8,14 +8,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { put, del } from '@vercel/blob';
-import { all, batch, get, run, defaultSettings, type SqlArg } from './db.js';
+import { all, batch, get, run, defaultSettings, missingDbEnv, getDbStartupError, type SqlArg } from './db.js';
 import {
-  assertAuthConfig,
   checkLoginRateLimit,
   clearLoginAttempts,
   createSessionToken,
   getCookieName,
   getSessionTtlMs,
+  missingAuthEnv,
   verifyAdminCredentials,
   verifySessionToken,
 } from './auth.js';
@@ -31,8 +31,6 @@ import type {
   ProductSort,
   StoreSettings,
 } from '../src/shared/types.js';
-
-assertAuthConfig();
 
 const IS_PROD = process.env.NODE_ENV === 'production';
 const CLIENT_DIR = IS_PROD
@@ -573,7 +571,19 @@ function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'blue-jeans-baby' });
+  const missing = [
+    ...missingDbEnv(),
+    ...missingAuthEnv(),
+    ...(IS_PROD && !BLOB_TOKEN ? ['BLOB_READ_WRITE_TOKEN'] : []),
+  ];
+  const dbError = getDbStartupError();
+  res.json({
+    ok: true,
+    service: 'blue-jeans-baby',
+    ready: missing.length === 0 && !dbError,
+    missing,
+    ...(dbError ? { databaseError: dbError } : {}),
+  });
 });
 
 // Public storefront
