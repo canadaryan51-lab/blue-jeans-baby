@@ -1030,14 +1030,14 @@ app.get('/uploads/:filename', async (req, res, next) => {
       return;
     }
     res.setHeader('Content-Type', result.blob.contentType || 'application/octet-stream');
-    res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
     Readable.fromWeb(result.stream as never).pipe(res);
   } catch {
     next();
   }
 });
 
-app.use('/uploads', express.static(UPLOADS_DIR, { index: false, fallthrough: true, maxAge: '7d' }));
+app.use('/uploads', express.static(UPLOADS_DIR, { index: false, fallthrough: true, maxAge: '1m' }));
 
 if (!IS_PROD) {
   const { createServer } = await import('vite');
