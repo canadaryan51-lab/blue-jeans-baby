@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import multer from 'multer';
+import sharp from 'sharp';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -348,27 +349,46 @@ function asFiles(files: Express.Multer.File[] | { [fieldname: string]: Express.M
   return Array.isArray(files) ? files : [];
 }
 
+// Every uploaded photo is saved as WebP so phone photos take less space.
+// JPG, PNG, and WebP are still accepted as input.
+const MAX_PHOTO_EDGE = 1600;
+const WEBP_QUALITY = 82;
+
+async function toWebp(buffer: Buffer): Promise<Buffer> {
+  try {
+    return await sharp(buffer)
+      .rotate()
+      .resize({ width: MAX_PHOTO_EDGE, height: MAX_PHOTO_EDGE, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: WEBP_QUALITY })
+      .toBuffer();
+  } catch {
+    throw new ApiError(422, 'INVALID_IMAGE', 'We could not read that image. Use a JPG, PNG, or WebP photo.');
+  }
+}
+
 async function saveUploadedImages(files: Express.Multer.File[]): Promise<string[]> {
   if (files.length === 0) return [];
   const saved: string[] = [];
   try {
     for (const file of files) {
-      const extension = ALLOWED_IMAGE_TYPES[file.mimetype];
-      if (!extension) throw new ApiError(422, 'INVALID_IMAGE', 'Use a JPG, PNG, or WebP image.');
-      const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${extension}`;
+      if (!ALLOWED_IMAGE_TYPES[file.mimetype]) {
+        throw new ApiError(422, 'INVALID_IMAGE', 'Use a JPG, PNG, or WebP image.');
+      }
+      const webp = await toWebp(file.buffer);
+      const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.webp`;
       if (BLOB_TOKEN) {
         // The Blob store is private, so store the photo as private and serve it
         // through the public /uploads/:filename route below.
-        await put(`uploads/${filename}`, file.buffer, {
+        await put(`uploads/${filename}`, webp, {
           access: 'private',
           addRandomSuffix: false,
-          contentType: file.mimetype,
+          contentType: 'image/webp',
           token: BLOB_TOKEN,
         });
         saved.push(`/uploads/${filename}`);
       } else {
         fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-        fs.writeFileSync(path.join(UPLOADS_DIR, filename), file.buffer);
+        fs.writeFileSync(path.join(UPLOADS_DIR, filename), webp);
         saved.push(`/uploads/${filename}`);
       }
     }

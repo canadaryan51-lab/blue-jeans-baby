@@ -146,7 +146,7 @@ const SCHEMA_SQL = `
 export const defaultSettings: Record<string, string> = {
   tagline: 'Your go-to shop for denim shorts & skirts ♡',
   heroTagline: 'Denim shorts, picked for you.',
-  heroImage: '/images/hero.jpg',
+  heroImage: '/images/hero.webp',
   announcement: 'New denim drops every week · Pasay pickup · Lalamove & J&T nationwide',
   location: 'Pasay City, Metro Manila',
   shipping: 'Via Lalamove & J&T shipment',
@@ -178,7 +178,7 @@ const seedProducts: SeedProduct[] = [
     category: 'BRAND_NEW',
     sizeStock: { S: 3, M: 4, L: 2 },
     isNew: true,
-    image: '/images/products/mia-high-waist.jpg',
+    image: '/images/products/mia-high-waist.webp',
   },
   {
     name: 'Sol Ripped Mom Shorts',
@@ -189,7 +189,7 @@ const seedProducts: SeedProduct[] = [
     category: 'SECOND_HAND',
     sizeStock: { M: 1 },
     isNew: true,
-    image: '/images/products/sol-ripped-mom.jpg',
+    image: '/images/products/sol-ripped-mom.webp',
   },
   {
     name: 'Sunday Light Wash Shorts',
@@ -200,7 +200,7 @@ const seedProducts: SeedProduct[] = [
     category: 'BRAND_NEW',
     sizeStock: { S: 2, M: 3, L: 2 },
     isNew: true,
-    image: '/images/products/sunday-light-wash.jpg',
+    image: '/images/products/sunday-light-wash.webp',
   },
   {
     name: 'Vintage Y2K Micro Shorts',
@@ -211,7 +211,7 @@ const seedProducts: SeedProduct[] = [
     category: 'SECOND_HAND',
     sizeStock: { S: 1 },
     isNew: false,
-    image: '/images/products/vintage-y2k-micro.jpg',
+    image: '/images/products/vintage-y2k-micro.webp',
   },
   {
     name: 'Coco Wide-Leg Denim Shorts',
@@ -222,7 +222,7 @@ const seedProducts: SeedProduct[] = [
     category: 'BRAND_NEW',
     sizeStock: { M: 2, L: 3, XL: 1 },
     isNew: false,
-    image: '/images/products/coco-wide-leg.jpg',
+    image: '/images/products/coco-wide-leg.webp',
   },
   {
     name: 'Reese Distressed Shorts',
@@ -233,7 +233,7 @@ const seedProducts: SeedProduct[] = [
     category: 'SECOND_HAND',
     sizeStock: { L: 1 },
     isNew: false,
-    image: '/images/products/reese-distressed.jpg',
+    image: '/images/products/reese-distressed.webp',
   },
 ];
 

@@ -5,7 +5,7 @@ export type CollectionFilter = 'ALL' | 'NEW' | 'BRAND_NEW' | 'SECOND_HAND';
 export const DEFAULT_SETTINGS: StoreSettings = {
   tagline: 'Your go-to shop for denim shorts & skirts ♡',
   heroTagline: 'Denim shorts, picked for you.',
-  heroImage: '/images/hero.jpg',
+  heroImage: '/images/hero.webp',
   announcement: 'New denim drops every week · Pasay pickup · Lalamove & J&T nationwide',
   location: 'Pasay City, Metro Manila',
   shipping: 'Via Lalamove & J&T shipment',

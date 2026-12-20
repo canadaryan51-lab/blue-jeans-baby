@@ -6,7 +6,7 @@ type LogoProps = {
 export function Logo({ size = 'md', className = '' }: LogoProps) {
   return (
     <img
-      src="/logo.jpg"
+      src="/logo.webp"
       alt="Blue Jeans Baby logo"
       className={`brand-logo brand-logo--${size} ${className}`.trim()}
       width={96}
