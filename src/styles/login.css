@@ -1,0 +1,238 @@
+/* Admin login */
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 32px 20px;
+  background: linear-gradient(180deg, var(--denim-50) 0%, #ffffff 100%);
+}
+
+.login-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  width: min(980px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 46px 90px -50px rgba(16, 35, 61, 0.6);
+}
+
+.login-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 40px 36px 34px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(160deg, var(--denim-950), #17365a 62%, #1e4470);
+}
+
+.login-art-heart {
+  position: absolute;
+  right: -26px;
+  top: 24px;
+  color: rgba(255, 255, 255, 0.08);
+  transform: rotate(12deg);
+}
+
+.login-art-heart svg {
+  width: 190px;
+  height: 190px;
+}
+
+.login-art-sparkle {
+  position: absolute;
+  left: 28px;
+  bottom: 26px;
+  color: rgba(255, 255, 255, 0.16);
+  transform: rotate(-10deg);
+}
+
+.login-art-brand {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 96px;
+}
+
+.login-art-brand .brand-logo {
+  width: 74px;
+  height: 74px;
+  margin-bottom: 16px;
+}
+
+.login-art-kicker {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--denim-200);
+}
+
+.login-art-brand h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.login-art-brand p:not(.login-art-kicker) {
+  margin: 0;
+  max-width: 300px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.login-art-list {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  list-style: none;
+}
+
+.login-art-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.82rem;
+  font-weight: 550;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.login-art-list svg {
+  flex: none;
+  color: var(--denim-200);
+}
+
+.login-form-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 42px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-bottom: 30px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--denim-700);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--denim-950);
+}
+
+.login-heading {
+  margin-bottom: 24px;
+}
+
+.login-lock {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: var(--denim-100);
+  color: var(--denim-700);
+}
+
+.login-heading .eyebrow {
+  margin-bottom: 6px;
+}
+
+.login-heading h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--denim-950);
+}
+
+.login-heading p:not(.eyebrow) {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-icon > svg {
+  position: absolute;
+  left: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.form-field .input-with-icon input {
+  padding-left: 40px;
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.password-toggle:hover {
+  background: var(--denim-50);
+  color: var(--denim-800);
+}
+
+.login-form .btn {
+  margin-top: 4px;
+}
+
+.login-help {
+  margin: 20px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.login-help code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--denim-100);
+  color: var(--denim-800);
+  font-size: 0.76rem;
+}

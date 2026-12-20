@@ -1,0 +1,347 @@
+/* Story + FAQ */
+.story-section {
+  padding: 20px 0 96px;
+  scroll-margin-top: 116px;
+  background: #fff;
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 56px;
+  padding: 48px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 30px 56px -50px rgba(16, 35, 61, 0.4);
+}
+
+.story-copy .eyebrow {
+  margin-bottom: 14px;
+}
+
+.story-lead {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--denim-900);
+}
+
+.story-copy > p:not(.eyebrow):not(.story-lead) {
+  margin: 0 0 22px;
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.story-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.story-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid var(--denim-100);
+  border-radius: 999px;
+  background: var(--denim-50);
+  color: var(--denim-800);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.story-tags span:nth-child(2) {
+  background: var(--denim-100);
+  border-color: var(--denim-200);
+  color: var(--denim-900);
+}
+
+.story-tags span:nth-child(3) {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--denim-800);
+}
+
+.faq-card {
+  padding: 26px 26px 10px;
+  border: 1px solid var(--denim-100);
+  border-radius: 18px;
+  background: var(--denim-50);
+}
+
+.faq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.faq-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--denim-950);
+}
+
+.faq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid var(--denim-100);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--denim-800);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-item:last-child {
+  border-bottom: none;
+}
+
+.faq-item h4 {
+  margin: 0;
+}
+
+.faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 0;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 0.93rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--denim-950);
+  text-align: left;
+}
+
+.faq-question:hover {
+  color: var(--denim-700);
+}
+
+.faq-chevron {
+  flex: none;
+  color: var(--denim-600);
+  transition: transform 0.25s;
+}
+
+.faq-item.is-open .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  padding: 0 28px 16px 0;
+}
+
+.faq-answer p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.68;
+  color: var(--muted);
+}
+
+/* Contact */
+.contact-section {
+  position: relative;
+  padding: 88px 0;
+  overflow: hidden;
+  scroll-margin-top: 116px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--denim-950), #17365a 60%, #1e4470);
+}
+
+.contact-section::after {
+  content: '';
+  position: absolute;
+  left: -80px;
+  bottom: -120px;
+  width: 340px;
+  height: 340px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.contact-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 56px;
+}
+
+.contact-copy .eyebrow {
+  margin-bottom: 14px;
+}
+
+.contact-copy h2 {
+  margin-bottom: 16px;
+  color: #fff;
+}
+
+.contact-copy > p:not(.eyebrow) {
+  max-width: 520px;
+  margin: 0 0 26px;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.contact-details {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-details li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contact-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.contact-details li > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact-details small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.contact-details strong {
+  margin-top: 2px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.contact-socials p {
+  margin: 0 0 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.how-card {
+  padding: 32px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 36px 60px -36px rgba(0, 0, 0, 0.55);
+}
+
+.how-card .eyebrow {
+  margin-bottom: 10px;
+}
+
+.how-card h3 {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  letter-spacing: -0.02em;
+  color: var(--denim-950);
+}
+
+.how-steps {
+  display: grid;
+  gap: 18px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.how-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1px solid var(--denim-200);
+  border-radius: 50%;
+  background: var(--denim-50);
+  color: var(--denim-800);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.how-steps li > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 1px;
+}
+
+.how-steps strong {
+  font-size: 0.95rem;
+  color: var(--denim-950);
+}
+
+.how-steps small {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.how-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: var(--denim-50);
+  color: var(--denim-800);
+  font-size: 0.82rem;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.how-foot svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--denim-600);
+}
