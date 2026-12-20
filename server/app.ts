@@ -5,9 +5,10 @@ import multer from 'multer';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { put, del } from '@vercel/blob';
+import { put, del, get as getBlob } from '@vercel/blob';
 import { all, batch, get, run, defaultSettings, missingDbEnv, getDbStartupError, type SqlArg } from './db.js';
 import {
   checkLoginRateLimit,
@@ -356,13 +357,15 @@ async function saveUploadedImages(files: Express.Multer.File[]): Promise<string[
       if (!extension) throw new ApiError(422, 'INVALID_IMAGE', 'Use a JPG, PNG, or WebP image.');
       const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${extension}`;
       if (BLOB_TOKEN) {
-        const blob = await put(`uploads/${filename}`, file.buffer, {
-          access: 'public',
+        // The Blob store is private, so store the photo as private and serve it
+        // through the public /uploads/:filename route below.
+        await put(`uploads/${filename}`, file.buffer, {
+          access: 'private',
           addRandomSuffix: false,
           contentType: file.mimetype,
           token: BLOB_TOKEN,
         });
-        saved.push(blob.url);
+        saved.push(`/uploads/${filename}`);
       } else {
         fs.mkdirSync(UPLOADS_DIR, { recursive: true });
         fs.writeFileSync(path.join(UPLOADS_DIR, filename), file.buffer);
@@ -380,8 +383,13 @@ async function removeUploadedUrls(urls: string[]): Promise<void> {
   for (const url of urls) {
     try {
       if (url.startsWith('/uploads/')) {
-        const filePath = path.join(UPLOADS_DIR, path.basename(url));
-        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        const filename = path.basename(url);
+        if (BLOB_TOKEN) {
+          await del(`uploads/${filename}`, { token: BLOB_TOKEN });
+        } else {
+          const filePath = path.join(UPLOADS_DIR, filename);
+          if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        }
       } else if (BLOB_TOKEN && /^https?:\/\//.test(url)) {
         await del(url, { token: BLOB_TOKEN });
       }
@@ -1002,6 +1010,31 @@ app.patch('/api/admin/settings', async (req, res) => {
 
 app.use('/api', (_req, _res, next) => {
   next(new ApiError(404, 'NOT_FOUND', 'Endpoint not found.'));
+});
+
+// Serve uploaded photos from the private Blob store through a public shop URL.
+app.get('/uploads/:filename', async (req, res, next) => {
+  if (!BLOB_TOKEN) {
+    next();
+    return;
+  }
+  const filename = path.basename(String(req.params.filename));
+  if (!/^[A-Za-z0-9._-]+$/.test(filename)) {
+    next();
+    return;
+  }
+  try {
+    const result = await getBlob(`uploads/${filename}`, { access: 'private', token: BLOB_TOKEN });
+    if (!result || result.statusCode !== 200 || !result.stream) {
+      next();
+      return;
+    }
+    res.setHeader('Content-Type', result.blob.contentType || 'application/octet-stream');
+    res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+    Readable.fromWeb(result.stream as never).pipe(res);
+  } catch {
+    next();
+  }
 });
 
 app.use('/uploads', express.static(UPLOADS_DIR, { index: false, fallthrough: true, maxAge: '7d' }));
