@@ -1034,7 +1034,7 @@ app.use((_req, _res, next) => {
 });
 
 // Error handler — every API error uses the same shape: { error: { code, message, details? } }
-app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
   if (res.headersSent) return;
 
   if (err instanceof ApiError) {
@@ -1080,8 +1080,16 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   }
 
   console.error('Unexpected server error:', err);
+  // Show the reason to a signed-in admin only, to make server-side failures easier to diagnose.
+  const adminSignedIn = Boolean(
+    verifySessionToken((req.cookies as Record<string, string | undefined> | undefined)?.[getCookieName()]),
+  );
   res.status(500).json({
-    error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on our side. Please try again.' },
+    error: {
+      code: 'INTERNAL_ERROR',
+      message: 'Something went wrong on our side. Please try again.',
+      ...(adminSignedIn ? { details: { reason: err instanceof Error ? err.message : String(err) } } : {}),
+    },
   });
 });
 
